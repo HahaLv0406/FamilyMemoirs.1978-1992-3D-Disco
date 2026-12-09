@@ -26,7 +26,7 @@
 @media(prefers-reduced-motion:reduce){.radio-lid{transition:none}.radio-machine.is-playing .tape-reel{animation:none}}
 
 @media(max-width:650px){.radio-controls{top:23%;min-height:34px}.transport-button{font-size:10px!important;min-height:34px}}
-</style><canvas id="scene" aria-label="可移动和环顾的三维迪斯科展厅"></canvas><header><small>家书万金 · PHASE 2</small><h1>解冻时代的生活转向</h1><p>1977—1992 / 音乐、生活与自我表达</p></header><div class="toolbar"><button id="entry">回到入口</button><button id="bar">看看吧台</button><button id="overview">俯瞰布局</button><button id="lights" class="active">彩灯开启</button><button id="radio-open">收音机</button><button id="footsteps-toggle" aria-pressed="true">脚步声：开</button></div><details class="info-panel" id="era-info" open><summary aria-label="展开或收起年代介绍"><span>年代介绍</span><span class="info-expand">展开 ＋</span><span class="info-collapse">收起 −</span></summary><section class="info-content"><strong>1977—1992</strong><div>改革开放带来新的生活可能。流行音乐与迪斯科兴起，人们探索更多自我表达方式。</div><div>1977 · 恢复高考</div><div>1978 · 改革开放</div><div>1980s · 流行文化兴起</div></section></details><div class="pad"><button data-key="w" aria-label="前进">前</button><button data-key="a" aria-label="向左">左</button><button data-key="s" aria-label="后退">后</button><button data-key="d" aria-label="向右">右</button></div><div class="hint">拖动环顾 · WASD / 方向键移动 · 也可使用左下角按钮</div><div id="radio-hotspot" class="radio-hotspot">点击收音机 · 放入磁带听歌</div>
+</style><canvas id="scene" aria-label="可移动和环顾的三维迪斯科展厅"></canvas><header><small>家书万金 · PHASE 2 / V26</small><h1>解冻时代的生活转向</h1><p>1977—1992 / 音乐、生活与自我表达</p></header><div class="toolbar"><button id="entry">回到入口</button><button id="bar">看看吧台</button><button id="overview">俯瞰布局</button><button id="garlands-view">看屋顶</button><button id="lights" class="active">彩灯开启</button><button id="radio-open">收音机</button><button id="footsteps-toggle" aria-pressed="true">脚步声：开</button></div><details class="info-panel" id="era-info" open><summary aria-label="展开或收起年代介绍"><span>年代介绍</span><span class="info-expand">展开 ＋</span><span class="info-collapse">收起 −</span></summary><section class="info-content"><strong>1977—1992</strong><div>改革开放带来新的生活可能。流行音乐与迪斯科兴起，人们探索更多自我表达方式。</div><div>1977 · 恢复高考</div><div>1978 · 改革开放</div><div>1980s · 流行文化兴起</div></section></details><div class="pad"><button data-key="w" aria-label="前进">前</button><button data-key="a" aria-label="向左">左</button><button data-key="s" aria-label="后退">后</button><button data-key="d" aria-label="向右">右</button></div><div class="hint">拖动环顾 · WASD / 方向键移动 · 也可使用左下角按钮</div><div id="radio-hotspot" class="radio-hotspot">点击收音机 · 放入磁带听歌</div>
 <dialog id="radio-detail" class="radio-detail" aria-labelledby="radio-title">
  <div class="radio-heading"><div><small>OBJECT 01 / CASSETTE RECORDER</small><h2 id="radio-title">把音乐装进收音机</h2></div><button id="radio-close" class="radio-close" aria-label="关闭收音机细节">×</button></div>
  <div class="radio-workbench">
@@ -409,14 +409,56 @@ box(2.8,0,-2.7,.5,.04,.5,'#15121e');box(2.8,.04,-2.7,.035,1.48,.035,'#25222c');b
 for(let j=0;j<10;j++)box(2.8,1.54+j*.025,-2.595,.19,.009,.02,'#77717e');
 box(2.67,1.43,-2.7,.025,.24,.04,'#847a8c');box(2.93,1.43,-2.7,.025,.24,.04,'#847a8c');
 box(2.8,1.42,-2.7,.27,.025,.04,'#847a8c');
-// hanging garlands and disco globe faceted sphere
-// Multiple draped gold garlands with folded, colored flower decorations.
-for(let z of [-3.6,-1.4,.9,3.2]){
- for(let i=0;i<48;i++){let u=i/47,x=-4.45+8.9*u,y=3.17-.3*Math.sin(u*Math.PI);box(x,y,z,.17,.035,.045,'#d5ac4f');box(x,y-.055,z+.07,.17,.025,.025,'#b38a38')}
- for(let j=0;j<5;j++){let x=-3.8+j*1.9,y=3.17-.3*Math.sin((x+4.45)/8.9*Math.PI);let c=['#b62d94','#258e75','#cb496b'][j%3];
-  for(let k=0;k<8;k++){let a=k*Math.PI/4,b=a+.21,r=.28;face([[x,y,z-.07],[x+Math.cos(a)*r,y+Math.sin(a)*r,z],[x+Math.cos(b)*r*.8,y+Math.sin(b)*r*.8,z+.08],[x,y,z+.05]],c)}
+// Spherical folded-foil flowers and real open gold chain links.
+const garlandStart=faces.length,foilFlowerModels=[];
+function foilFace(v,color,kind){face(v,color);let f=faces[faces.length-1];f.material=14;f.foilKind=kind;}
+function foilFlower(x,y,z,color,seed){
+ const start=faces.length,count=24,r=.29;
+ // A closed, crimped spherical heart gives the flower continuous volume from every side.
+ // Petals overlap this core instead of leaving a hollow star-shaped center.
+ const coreRadius=.235,segments=16,bands=10;
+ function corePoint(lon,lat){const ripple=1+.035*Math.sin(lon*7+seed)*Math.sin(lat*5);const radius=coreRadius*ripple;return [x+radius*Math.sin(lat)*Math.cos(lon),y+radius*Math.cos(lat),z+radius*Math.sin(lat)*Math.sin(lon)];}
+ for(let row=0;row<bands;row++)for(let col=0;col<segments;col++){
+  let a=col*Math.PI*2/segments,b=(col+1)*Math.PI*2/segments,c=row*Math.PI/bands,d=(row+1)*Math.PI/bands;
+  let A=corePoint(a,c),B=corePoint(b,c),C=corePoint(b,d),D=corePoint(a,d);
+  foilFace([A,B,C,A],color,'flower-core');foilFace([A,C,D,A],color,'flower-core');
+ }
+ // Fibonacci directions distribute serrated petals over the entire ball, not a flat disk.
+ for(let k=0;k<count;k++){
+  const h=1-2*(k+.5)/count,a=k*2.3999632297+seed,rr=Math.sqrt(1-h*h),d=[rr*Math.cos(a),h,rr*Math.sin(a)];
+  let ref=Math.abs(h)<.85?[0,1,0]:[1,0,0],t=[d[1]*ref[2]-d[2]*ref[1],d[2]*ref[0]-d[0]*ref[2],d[0]*ref[1]-d[1]*ref[0]],l=Math.hypot(...t);t=t.map(n=>n/l);
+  let n=[d[1]*t[2]-d[2]*t[1],d[2]*t[0]-d[0]*t[2],d[0]*t[1]-d[1]*t[0]],twist=k*1.7;
+  let u=t.map((v,i)=>v*Math.cos(twist)+n[i]*Math.sin(twist)),v=t.map((v,i)=>-v*Math.sin(twist)+n[i]*Math.cos(twist));
+  const point=(q,side)=>{let reach=.145+(r-.145)*q,span=.118*Math.sin(Math.PI*q)*((Math.round(q*8)%2)?.79:1.13),fold=side===0?.020*Math.sin(q*Math.PI):-.008*Math.sin(q*14+k);
+   return [x,y,z].map((c,i)=>c+d[i]*reach+u[i]*side*span+v[i]*(fold+.012*Math.sin(q*9+k)));};
+  for(let j=0;j<6;j++){
+   let q=j/6,Q=(j+1)/6;
+   for(let side of [-1,1]){let A=point(q,0),B=point(q,side),C=point(Q,side),D=point(Q,0);
+    foilFace([A,B,C,A],color,'petal');foilFace([A,C,D,A],color,'petal');
+   }
+  }
+ }
+ foilFlowerModels.push({x,y,z,r,coreRadius,start,end:faces.length,color});
+}
+function foilLink(x,y,z,turn){
+ for(let k=0;k<10;k++){
+  let a=k*Math.PI/5,b=(k+1)*Math.PI/5;
+  const point=(q,inner)=>{let rx=inner?.091:.106,ry=inner?.027:.041;return turn?[x+rx*Math.cos(q),y+Math.sin(q)*ry*.35,z+Math.sin(q)*ry]:[x+rx*Math.cos(q),y+Math.sin(q)*ry,z+Math.sin(q)*ry*.25];};
+  foilFace([point(a,false),point(b,false),point(b,true),point(a,true)],k%2?'#d9af32':'#f2d36b','chain');
  }
 }
+for(let row=0;row<4;row++){
+ const z=[-3.6,-1.4,.9,3.2][row];
+ for(let strand=0;strand<3;strand++)for(let i=0;i<44;i++){
+  const u=i/43,x=-4.43+8.86*u,y=3.13-.27*Math.sin(u*Math.PI)-strand*.037;
+  foilLink(x,y,z+(strand-1)*.07,(i+strand)%2);
+ }
+ for(let j=0;j<5;j++){
+  let x=-3.8+j*1.9,y=Math.min(2.91,3.02-.27*Math.sin((x+4.45)/8.9*Math.PI));
+  foilFlower(x,y,z,(j+row)%2?'#087b48':'#b82039',row*.73+j*.61);
+ }
+}
+const garlandEnd=faces.length;
 const roofStart=faces.length;
 box(0,3.34,.55,9.3,.12,11.2,'#322035');
 for(let z of [-4.9,-2.2,.5,3.2,5.9])box(0,3.23,z,9.2,.10,.075,'#503046');
@@ -456,7 +498,8 @@ void main(){
  if(M>7.5&&M<8.5){rough=.65;metal=.02;float grain=sin(P.x*160.+sin(P.y*32.)*3.+sin(P.x*21.))* .04;base*=.87+grain+hash(floor(P*300.))*.08;}
  if(M>8.5&&M<9.5){rough=.21;metal=.45;base=vec3(.045,.028,.055);}
 
- if(M>9.5){rough=M>11.5?.13:(M>10.5?.025:.065);metal=M>11.5?.16:(M>10.5?.38:.08);base=C*.22;}
+ if(M>9.5&&M<13.5){rough=M>11.5?.13:(M>10.5?.025:.065);metal=M>11.5?.16:(M>10.5?.38:.08);base=C*.22;}
+ if(M>13.5&&M<14.5){rough=.075;metal=.94;float crinkle=sin(P.x*127.+P.z*81.)*sin(P.y*173.+P.x*43.);n=normalize(n+vec3(crinkle*.026,sin(P.z*213.)*.018,cos(P.x*191.)*.021));base=C*(.89+.18*hash(floor(P*210.)));}
  vec3 diffuse=vec3(.33,.26,.34),spec=vec3(0.);
  addLight(vec3(0.,3.25,1.),vec3(.60,.46,.48),n,v,rough,diffuse,spec);
  addLight(vec3(-3.9,3.1,-3.7),mix(vec3(.22),vec3(1.,.05,.32),lighting),n,v,rough,diffuse,spec);
@@ -466,10 +509,11 @@ void main(){
  float fres=pow(1.-max(dot(n,v),0.),5.);vec3 env=environment(reflect(-v,n));vec3 col=base*diffuse+spec*mix(.17,.8,metal)+env*(.025+metal*.24+fres*.2);
  if(M>4.5&&M<5.5){float edge=pow(1.-max(dot(n,v),0.),3.);col=mix(vec3(.24,.19,.28),col,.38+edge*.60)+env*(.12+edge*.35)+spec*.7;}
  if(M>5.5&&M<6.5){col+=vec3(.16,.10,.005)*pow(max(dot(-n,v),0.),2.)+spec*.3;}
+ if(M>13.5&&M<14.5){vec3 r=reflect(-v,n);float glint=pow(max(dot(r,normalize(vec3(-.35,.86,.4))),0.),160.);float ribbon=pow(max(0.,1.-abs(r.y-.45)*6.),26.);col+=env*(.30+fres*.60)*mix(vec3(1.),base,.62)+spec*.75+vec3(1.,.94,.77)*(glint*.9+ribbon*.35);}
  if(floorMat){float shadow=1.;shadow*=1.-.55*exp(-pow((P.x+3.95)/.65,4.))*(1.-smoothstep(2.5,3.,abs(P.z+.5)));shadow*=1.-.48*exp(-pow(P.x/2.5,6.)-pow((P.z+2.45)/.6,4.));col*=shadow;col+=vec3(.23,.015,.12)*pow(1.-max(dot(n,v),0.),2.);}
  if(lighting>.5&&(floorMat||wall)){for(int i=0;i<4;i++){float fi=float(i);float dotPattern=pow(max(0.,sin(P.x*8.+clock*.7+fi*2.)*sin(P.z*6.+P.y*5.-clock*.4+fi)),24.);col+=dotPattern*vec3(.18+.1*fi,.04,.27-.04*fi);}}
  if(textured){vec4 tex=texture2D(map,U);col=tex.rgb*clamp(diffuse*.65+vec3(.4),vec3(.55),vec3(1.05));if(emissive)col=tex.rgb*1.18;}
- float dist=length(camera-P);col=mix(col,vec3(.055,.023,.065),1.-exp(-dist*.013));col=col/(col+vec3(.58));col=pow(col,vec3(.85));float alpha=1.;if(M>9.5){float f=pow(1.-max(dot(n,v),0.),3.);vec3 r=reflect(-v,n);float crystal=step(10.5,M)*(1.-step(11.5,M));
+ float dist=length(camera-P);col=mix(col,vec3(.055,.023,.065),1.-exp(-dist*.013));col=col/(col+vec3(.58));col=pow(col,vec3(.85));float alpha=1.;if(M>9.5&&M<13.5){float f=pow(1.-max(dot(n,v),0.),3.);vec3 r=reflect(-v,n);float crystal=step(10.5,M)*(1.-step(11.5,M));
  float strip=pow(max(0.,1.-abs(r.y-.46)*9.),16.)*smoothstep(-.9,-.2,r.x)*(1.-smoothstep(.6,.95,r.x));
  float glint=pow(max(dot(r,normalize(vec3(-.35,.85,.4))),0.),190.);
  vec3 reflection=environment(r)*mix(.8,1.35,crystal)+spec*mix(.6,2.1,crystal)+vec3(.92,.95,1.)*(strip*.85+glint*1.8)*crystal;
@@ -522,7 +566,7 @@ function rectifyPhoto(g,img,q,w,h){
  const x=coeff([A[0],B[0],C[0]]),y=coeff([A[1],B[1],C[1]]);g.save();g.beginPath();g.moveTo(...A);g.lineTo(...B);g.lineTo(...C);g.closePath();g.clip();g.setTransform(x[0],y[0],x[1],y[1],x[2],y[2]);g.drawImage(img,0,0);g.restore();}
  for(let i=0;i<12;i++)for(let j=0;j<12;j++){let u=i/12,v=j/12,U=(i+1)/12,V=(j+1)/12;let a=point(u,v),b=point(U,v),c=point(U,V),d=point(u,V);tri(a,b,c,[u*w,v*h],[U*w,v*h],[U*w,V*h]);tri(a,c,d,[u*w,v*h],[U*w,V*h],[u*w,V*h]);}
 }
-function vertices(f){let rgb=f.color.match(/\w\w/g).map(v=>parseInt(v,16)/255),out=[],a=f.v[1].map((v,i)=>v-f.v[0][i]),b=f.v[3].map((v,i)=>v-f.v[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=Math.hypot(...n);if(len<1e-10)return [];n=n.map(v=>v/len);let m=0;
+function vertices(f){let rgb=f.color.match(/\w\w/g).map(v=>parseInt(v,16)/255),out=[],a=f.v[1].map((v,i)=>v-f.v[0][i]),b=f.v[2].map((v,i)=>v-f.v[0][i]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=Math.hypot(...n);if(len<1e-10){a=f.v[2].map((v,i)=>v-f.v[0][i]);b=f.v[3].map((v,i)=>v-f.v[0][i]);n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];len=Math.hypot(...n);}if(len<1e-10)return [];n=n.map(v=>v/len);let m=0;
 if(f.v.every(p=>Math.abs(Math.abs(p[0])-4.515)<.01||Math.abs(Math.abs(p[0])-4.6)<.1||Math.abs(p[2]+4.91)<.01))m=1;
 if(f.v.every(p=>Math.abs(p[1])<.001))m=2;if(f.roof)m=3;if(f.label==='OPEN')m=4;
 if(f.material)m=f.material;const uv=f.uv||[[0,1],[1,1],[1,0],[0,0]];for(let i of [0,1,2,0,2,3])out.push(...f.v[i],...rgb,...uv[i],...n,m);return out}
@@ -646,5 +690,5 @@ onkeydown=e=>{if(radioDetail.open)return;if(['w','a','s','d','arrowup','arrowdow
 canvas.onpointermove=e=>{radioPointer=[e.clientX,e.clientY];if(drag&&!topView){if(scenePointerDown&&Math.hypot(e.clientX-scenePointerDown.x,e.clientY-scenePointerDown.y)>6)scenePointerDown.moved=true;cam.yaw-=(e.clientX-drag[0])*.004;cam.pitch=Math.max(-.75,Math.min(.75,cam.pitch-(e.clientY-drag[1])*.003));drag=[e.clientX,e.clientY]}updateRadioHover();};
 canvas.onpointerup=e=>{const click=scenePointerDown&&!scenePointerDown.moved;drag=null;scenePointerDown=null;if(click&&hitsRadio(e.clientX,e.clientY))openRadioDetail();};
 canvas.onpointercancel=()=>{drag=null;scenePointerDown=null;};canvas.onpointerleave=()=>{if(!drag){radioPointer=null;radioHovered=false;radioCue.classList.remove('visible');canvas.style.cursor='';}};
-document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{if(radioDetail.open)return;e.preventDefault();keys[b.dataset.key]=true;b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false});entry.onclick=()=>{stopFootsteps();keys={};topView=false;cam={x:0,y:1.65,z:4.25,yaw:0,pitch:.04}};bar.onclick=()=>{stopFootsteps();keys={};topView=false;cam={x:3.05,y:1.65,z:-3.95,yaw:-1.25,pitch:0}};overview.onclick=()=>{stopFootsteps();keys={};topView=true;cam={x:0,y:11,z:6,yaw:0,pitch:1.05}};lights.onclick=()=>{lit=!lit;lights.textContent=lit?'彩灯开启':'彩灯关闭';lights.classList.toggle('active',lit)};
+document.querySelectorAll('[data-key]').forEach(b=>{b.onpointerdown=e=>{if(radioDetail.open)return;e.preventDefault();keys[b.dataset.key]=true;b.setPointerCapture(e.pointerId)};b.onpointerup=b.onpointercancel=()=>keys[b.dataset.key]=false});entry.onclick=()=>{stopFootsteps();keys={};topView=false;cam={x:0,y:1.65,z:4.25,yaw:0,pitch:.04}};bar.onclick=()=>{stopFootsteps();keys={};topView=false;cam={x:3.05,y:1.65,z:-3.95,yaw:-1.25,pitch:0}};overview.onclick=()=>{stopFootsteps();keys={};topView=true;cam={x:0,y:11,z:6,yaw:0,pitch:1.05}};document.getElementById('garlands-view').onclick=()=>{stopFootsteps();keys={};topView=false;cam={x:1.9,y:1.65,z:3.9,yaw:0,pitch:-.39};};lights.onclick=()=>{lit=!lit;lights.textContent=lit?'彩灯开启':'彩灯关闭';lights.classList.toggle('active',lit)};
 </script></html>
