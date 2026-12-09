@@ -49,6 +49,12 @@ header{z-index:31;top:calc(18px + env(safe-area-inset-top,0px));left:24px;max-wi
 @media(max-width:650px){header{top:calc(15px + env(safe-area-inset-top,0px));left:16px;max-width:calc(100vw - 32px)}header h1{font-size:19px;margin:0 0 4px}header p{font-size:11px}.toolbar{top:calc(78px + env(safe-area-inset-top,0px));left:16px;right:16px;justify-content:flex-start;gap:8px}.toolbar button{font-size:13px;padding:10px 14px;min-height:42px}.toolbar #help-open{width:42px;min-height:42px;font-size:19px;margin-left:auto}.pad{left:16px;bottom:calc(18px + env(safe-area-inset-bottom,0px));grid-template-columns:44px 44px 44px;gap:4px}.pad button{min-height:44px;font-size:15px;padding:9px 0}.more-page{padding:calc(145px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px))}.more-heading{margin-bottom:18px}.more-heading h2{font-size:21px}.more-heading p{font-size:12px}.more-grid{gap:9px}.more-grid button{font-size:14px;min-height:78px;padding:14px 12px}.more-grid button small{font-size:10px;line-height:1.6}.more-state{font-size:11px;margin:12px 0}.instructions-head{padding:18px 18px 12px}.instructions-head h2{font-size:19px}.instructions-body{padding:0 18px 19px}.instructions-body>p{font-size:12px;margin-bottom:14px}.instruction-row{padding:11px 0;gap:10px}.help-desktop{display:none}.help-mobile{display:inline}}
 @media(max-height:500px){header{top:10px;left:16px}header h1{font-size:17px}header p{font-size:10px}.toolbar{left:auto;top:12px;right:16px}.toolbar button{min-height:38px;padding:8px 12px}.toolbar #help-open{min-height:38px;width:38px}.more-page{padding-top:85px}.more-grid button{min-height:62px;padding:12px}.pad{grid-template-columns:38px 38px 38px;bottom:12px}.pad button{min-height:38px;padding:7px 0}.instructions-head{padding-top:14px}.instructions-body{padding-bottom:14px}.instruction-row{padding:8px 0}}
 
+
+.transport-button:disabled{opacity:.38;cursor:default}.cassette-card.is-loaded .cassette-art{opacity:.15;filter:grayscale(1)}.cassette-card.is-loaded{cursor:default}.cassette-card.returned .cassette-art{animation:tape-return .55s ease-out}@keyframes tape-return{from{transform:translateX(-30px) rotate(-5deg);opacity:.2}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.cassette-card.returned .cassette-art{animation:none}}
+
+.radio-status{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.radio-status #radio-status{flex:1 1 140px}.eject-return{position:static!important;display:block!important;flex:0 0 auto;border:1px solid #dcb7cc!important;border-radius:8px!important;padding:10px 14px!important;min-height:44px;background:#925478!important;color:#fff!important;font:600 14px sans-serif!important;white-space:nowrap;cursor:pointer}.eject-return:disabled{opacity:1;background:#49404d!important;color:#d1c5cf!important;border-color:#807080!important;cursor:default}.eject-return:focus-visible{outline:3px solid #ffe4a9;outline-offset:3px}.eject-return:not(:disabled):hover{background:#b36c96!important}
+@media(max-width:650px){.radio-status #radio-status{flex-basis:100%}.eject-return{width:100%;font-size:13px!important}}
 </style><canvas id="scene" aria-label="可移动和环顾的三维迪斯科展厅"></canvas><header><h1>解冻时代的生活转向</h1><p>1977—1992 · 迪斯科展厅</p></header>
 <nav class="toolbar" aria-label="展厅工具"><button id="entry">回到入口</button><button id="more-toggle" aria-expanded="false" aria-controls="more-page">更多 ☰</button><button id="help-open" aria-label="查看操作说明">?</button></nav>
 <section id="more-page" class="more-page" hidden aria-label="更多展厅功能">
@@ -80,7 +86,7 @@ header{z-index:31;top:calc(18px + env(safe-area-inset-top,0px));left:24px;max-wi
    <div id="radio-bay" class="radio-bay" aria-label="磁带仓：拖动磁带到这里松手装入"><div class="bay-guide"><b>↓</b><span id="bay-guide-text">磁带仓</span></div><div id="radio-tape-insert" class="radio-tape-insert"></div><div class="radio-lid"><div class="lid-window"></div><small>AUTO STOP · CASSETTE</small></div></div>
    <div class="radio-led" aria-hidden="true"></div><div class="radio-model" aria-hidden="true">PX-149BT · STEREO</div>
   </div>
-  <div class="radio-status"><span id="radio-status" role="status" aria-live="polite">先把右侧的磁带拖入磁带仓</span><span class="radio-legend">▶ PLAY / ■ STOP</span></div>
+  <div class="radio-status"><span id="radio-status" role="status" aria-live="polite">先把右侧的磁带拖入磁带仓</span><button id="radio-eject" class="eject-return" aria-label="取出磁带并放回右侧架子" disabled>⏏ 取出磁带</button></div>
  </div>
  <aside class="cassette-shelf" aria-label="右侧磁带架">
  <div class="rack-label">磁带架<small>01 / CASSETTES</small></div>
@@ -88,7 +94,7 @@ header{z-index:31;top:calc(18px + env(safe-area-inset-top,0px));left:24px;max-wi
  </aside>
  <section id="cassette-preview" class="cassette-preview" hidden aria-label="磁带放大预览"><button id="cassette-preview-close" class="preview-close" aria-label="收起磁带预览">×</button><div id="cassette-preview-art"></div><div class="cassette-preview-title">01 / 猛士的士高第一集 · 猛士狂龙</div><div class="cassette-preview-actions"><button id="cassette-preview-load">装入这盘磁带</button></div><div class="cassette-preview-hint">也可以按住右侧架子上的磁带，拖进磁带仓。</div></section>
  </div>
- <p class="radio-tip"><span class="desktop-copy">右侧磁带悬停放大 · 按住拖入磁带仓</span><span class="mobile-copy">点磁带放大查看 · 按住拖入磁带仓</span> · ▶ 播放 / ■ 停止 · 关闭窗口后继续播放</p>
+ <p class="radio-tip"><span class="desktop-copy">右侧磁带悬停放大 · 按住拖入磁带仓</span><span class="mobile-copy">点磁带放大查看 · 按住拖入磁带仓</span> · ▶ 播放 / ■ 停止 / ⏏ 取回 · 关闭窗口后继续播放</p>
 </dialog>
 
 <script>
@@ -657,14 +663,31 @@ let radioPlaybackGeneration=0;let loadedCassette=null,radioPlaying=false,tapeDra
 function radioButtonSound(){radioClick.currentTime=0;const p=radioClick.play();if(p&&p.catch)p.catch(()=>{});}
 function radioPlaybackUI(playing){radioPlaying=playing;radioMachine.classList.toggle('is-playing',playing);radioPlay.classList.toggle('pressed',playing);radioPlay.setAttribute('aria-pressed',String(playing));document.getElementById('radio-open').textContent=playing?'收音机 · 播放中':'收音机';}
 function radioMessage(text){radioStatus.textContent=text;}
+let ejectLidTimer=null;
+const radioEject=document.getElementById('radio-eject');
 function loadCassette(id){
+ clearTimeout(ejectLidTimer);
  const tape=cassetteCatalog.find(t=>t.id===id);if(!tape)return;
  radioPlaybackGeneration++;radioMusic.pause();radioMusic.currentTime=0;radioPlaybackUI(false);loadedCassette=tape;
  radioMusic.src=tape.src;radioMusic.load();radioInsert.replaceChildren(cassetteCard.querySelector('.cassette-art').cloneNode(true));
  radioMachine.classList.add('has-tape');radioMachine.classList.remove('bay-open');radioBay.classList.remove('drag-target','drop-ready');
  document.getElementById('cassette-caption').textContent='01 / 猛士狂龙 · 已装入';
- radioMessage('已装入 猛士狂龙 · 按 ▶ PLAY 播放');radioButtonSound();
+ cassetteCard.disabled=true;cassetteCard.classList.add('is-loaded');cassetteCard.classList.remove('returned');radioEject.disabled=false;
+ radioMessage('已装入 猛士狂龙 · 按 ▶ PLAY 播放，或 ⏏ 取出放回架子');radioButtonSound();
 }
+function ejectCassette(){
+ if(!loadedCassette)return;
+ hideCassettePreview();cleanupTapeDrag();clearTimeout(ejectLidTimer);
+ radioPlaybackGeneration++;radioMusic.pause();radioMusic.currentTime=0;radioPlaybackUI(false);
+ loadedCassette=null;radioMusic.removeAttribute('src');radioMusic.load();
+ radioInsert.replaceChildren();radioMachine.classList.remove('has-tape');radioMachine.classList.add('bay-open');
+ cassetteCard.disabled=false;cassetteCard.classList.remove('is-loaded');cassetteCard.classList.add('returned');radioEject.disabled=true;
+ document.getElementById('cassette-caption').textContent='01 · 猛士狂龙';
+ radioMessage('磁带已取出，放回右侧架子 · 可以再次拖入播放');radioButtonSound();
+ ejectLidTimer=setTimeout(()=>{if(!tapeDrag)radioMachine.classList.remove('bay-open');cassetteCard.classList.remove('returned');},650);
+ cassetteCard.focus();
+}
+radioEject.onclick=ejectCassette;
 function playRadio(){
  radioButtonSound();if(!loadedCassette){radioMessage('磁带仓还是空的，先拖入一盘磁带');radioMachine.classList.add('bay-open');return;}
  radioMachine.classList.remove('bay-open');radioMessage('正在播放 · '+loadedCassette.title);radioPlaybackUI(true);
@@ -672,7 +695,7 @@ function playRadio(){
 }
 function stopRadio(){radioPlaybackGeneration++;radioButtonSound();radioMusic.pause();radioMusic.currentTime=0;radioPlaybackUI(false);radioMessage(loadedCassette?'已停止 · '+loadedCassette.title+'，可按 ▶ PLAY 重新播放':'先把右侧的磁带拖入磁带仓');}
 radioMusic.addEventListener('ended',()=>{radioPlaybackUI(false);radioMessage('播放结束 · 按 ▶ PLAY 再听一次');});
-radioMusic.addEventListener('error',()=>{radioPlaybackUI(false);radioMessage('音频未能加载，请重新放入磁带后再试');});
+radioMusic.addEventListener('error',()=>{if(!loadedCassette)return;radioPlaybackUI(false);radioMessage('音频未能加载，请重新放入磁带后再试');});
 radioPlay.onclick=playRadio;radioStop.onclick=stopRadio;
 function cleanupTapeDrag(){
  if(tapeDrag){tapeDrag.ghost.remove();try{cassetteCard.releasePointerCapture(tapeDrag.pointerId);}catch(e){}tapeDrag=null;}
@@ -702,6 +725,7 @@ document.getElementById('cassette-preview-close').onclick=hideCassettePreview;
 document.getElementById('cassette-preview-load').onclick=()=>{loadCassette('latin');hideCassettePreview();};
 cassetteCard.oncontextmenu=e=>e.preventDefault();
 cassetteCard.onpointerdown=e=>{
+ if(loadedCassette)return;clearTimeout(ejectLidTimer);
  if(e.button!==undefined&&e.button!==0)return;e.preventDefault();const wasPinned=previewPinned;hideCassettePreview();
  const r=cassetteCard.getBoundingClientRect(),ghost=cassetteCard.cloneNode(true);ghost.removeAttribute('id');ghost.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));ghost.setAttribute('aria-hidden','true');ghost.classList.add('cassette-ghost');const ghostWidth=Math.min(210,innerWidth*.48);ghost.style.width=ghostWidth+'px';
  // A dialog is in the browser top layer; keep its drag ghost in that layer, too.
