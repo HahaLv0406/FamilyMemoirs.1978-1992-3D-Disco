@@ -1,6 +1,8 @@
 
 /* ---------- 中文 / English language layer ---------- */
 const I18N={
+'点击收音机':'Tap radio',
+'点击电视':'Tap TV',
 '跳过引导':'Skip tutorial',
 '先往前走两步':'Take a few steps forward',
 '拖动摇杆，往前走两步':'Drag the joystick to move forward',
@@ -1343,7 +1345,7 @@ function hitsRadio(x,y){
  return !blockers.some(b=>{let t=rayBox(origin,d,b);return t!==null&&t<hit;});
 }
 function updateRadioHover(){
- const hovered=!!radioPointer&&!drag&&hitsRadio(radioPointer[0],radioPointer[1]);radioHovered=hovered;radioCue.classList.toggle('visible',hovered);canvas.style.cursor=hovered?'pointer':'';
+ const hovered=!mobileHintMedia.matches&&!!radioPointer&&!drag&&hitsRadio(radioPointer[0],radioPointer[1]);radioHovered=hovered;radioCue.classList.toggle('visible',hovered);canvas.style.cursor=hovered?'pointer':'';
  if(hovered){radioCue.style.left=Math.min(W-265,Math.max(8,radioPointer[0]+16))+'px';radioCue.style.top=Math.max(8,Math.min(H-52,radioPointer[1]-48))+'px';}
 }
 
@@ -1405,7 +1407,34 @@ function drawBottleHighlight(){
  let lower=[],upper=[];for(const p of pts){while(lower.length>=2&&cross(lower.at(-2),lower.at(-1),p)<=0)lower.pop();lower.push(p);}for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(upper.length>=2&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p);}const hull=lower.slice(0,-1).concat(upper.slice(0,-1));if(hull.length<3)return;
  ctx.save();ctx.beginPath();ctx.moveTo(...hull[0]);for(let i=1;i<hull.length;i++)ctx.lineTo(...hull[i]);ctx.closePath();ctx.fillStyle='#f3c87519';ctx.fill();ctx.strokeStyle='#f3cb80';ctx.lineWidth=2;ctx.shadowColor='#f6c96a';ctx.shadowBlur=15;ctx.stroke();ctx.restore();
 }
+const mobileHintMedia=matchMedia('(pointer: coarse), (max-width: 650px)');
+const stillHintMedia=matchMedia('(prefers-reduced-motion: reduce)');
+const tvHintFront=faces.find(f=>f.label==='TVSCREEN');
+function drawMobileObjectHint(face,kind){
+ if(!mobileHintMedia.matches||topView||radioDetail.open||tvDetail.open||instructions.open||moreIsOpen||document.body.classList.contains('walkthrough-active'))return;
+ const center=[0,1,2].map(i=>face.v.reduce((sum,v)=>sum+v[i],0)/4);
+ if(kind==='radio'?cam.x<=center[0]+.02:cam.z<=center[2]+.02)return;
+ const world=face.v.map(v=>kind==='radio'?[v[0]+.018,v[1],v[2]]:[v[0],v[1],v[2]+.018]);
+ const cameraPoints=world.map(transform);if(cameraPoints.some(p=>p[2]<=.12))return;
+ const q=cameraPoints.map(project),xs=q.map(p=>p[0]),ys=q.map(p=>p[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ if(maxX<0||minX>W||maxY<0||minY>H||maxX-minX<12||maxY-minY<8)return;
+ const c=project(transform(center));if(!(kind==='radio'?hitsRadio(...c):hitsTV(...c)))return;
+ const pulse=stillHintMedia.matches ? .65 : (.5+.5*Math.sin(performance.now()*.0025+(kind==='radio'?0:1.2)));
+ ctx.save();ctx.beginPath();ctx.moveTo(...q[0]);q.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();
+ ctx.fillStyle='rgba(255,211,131,'+(.035+pulse*.045)+')';ctx.fill();
+ ctx.strokeStyle='rgba(255,220,151,'+(.55+pulse*.4)+')';ctx.lineWidth=2+pulse;ctx.shadowColor='#ffd08a';ctx.shadowBlur=12+pulse*15;ctx.stroke();ctx.shadowBlur=0;
+ // Keep the label inside the object's real tap target, never floating elsewhere.
+ if(maxX-minX>76&&maxY-minY>30&&c[0]>40&&c[0]<W-40&&c[1]>20&&c[1]<H-20){
+  const text=T(kind==='radio'?'点击收音机':'点击电视');ctx.font='600 12px system-ui';
+  const width=Math.min(maxX-minX-8,ctx.measureText(text).width+18);
+  ctx.fillStyle='rgba(43,20,35,.82)';ctx.beginPath();ctx.roundRect(c[0]-width/2,c[1]-12,width,24,8);ctx.fill();
+  ctx.fillStyle='#ffe5ae';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,c[0],c[1],width-10);
+ }
+ ctx.restore();
+}
 function drawRadioHighlight(){
+ if(mobileHintMedia.matches){drawMobileObjectHint(radioFront,'radio');return;}
  if(!radioHovered)return;const p=radioFront.v.map(v=>transform([v[0]+.018,v[1],v[2]]));if(p.some(v=>v[2]<=.12))return;let q=p.map(project);ctx.save();ctx.beginPath();ctx.moveTo(...q[0]);for(let i=1;i<4;i++)ctx.lineTo(...q[i]);ctx.closePath();ctx.fillStyle='#f3c87519';ctx.fill();ctx.strokeStyle='#f3cb80';ctx.lineWidth=2;ctx.shadowColor='#f6c96a';ctx.shadowBlur=15;ctx.stroke();ctx.restore();
 }
 
@@ -1438,8 +1467,8 @@ function hitsTV(x,y){
  let d=[qx*cy+qz*sy,qy2,qx*sy-qz*cy],len=Math.hypot(...d);d=d.map(n=>n/len);const origin=[cam.x,cam.y,cam.z],hit=rayBox(origin,d,{min:[-.93,2.3,-4.02],max:[.93,3.25,-3.98]});if(hit===null)return false;
  return ![{min:[-2.25,0,-3.0],max:[2.25,1.19,-2.0]}].some(b=>{const t=rayBox(origin,d,b);return t!==null&&t<hit;});
 }
-function updateTVHover(){tvHovered=!!radioPointer&&!drag&&hitsTV(radioPointer[0],radioPointer[1]);tvCue.classList.toggle('visible',tvHovered);if(tvHovered){canvas.style.cursor='pointer';tvCue.style.left=Math.max(8,Math.min(W-245,radioPointer[0]+16))+'px';tvCue.style.top=Math.max(8,Math.min(H-50,radioPointer[1]-48))+'px';}}
-function drawTVHighlight(){if(!tvHovered)return;const f=faces.find(f=>f.label==='TVSCREEN'),p=f.v.map(v=>transform([v[0],v[1],v[2]+.018]));if(p.some(v=>v[2]<=.12))return;const q=p.map(project);ctx.save();ctx.beginPath();ctx.moveTo(...q[0]);q.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();ctx.strokeStyle='#f3cb80';ctx.lineWidth=2;ctx.shadowColor='#f6c96a';ctx.shadowBlur=15;ctx.stroke();ctx.restore();}
+function updateTVHover(){tvHovered=!mobileHintMedia.matches&&!!radioPointer&&!drag&&hitsTV(radioPointer[0],radioPointer[1]);tvCue.classList.toggle('visible',tvHovered);if(tvHovered){canvas.style.cursor='pointer';tvCue.style.left=Math.max(8,Math.min(W-245,radioPointer[0]+16))+'px';tvCue.style.top=Math.max(8,Math.min(H-50,radioPointer[1]-48))+'px';}}
+function drawTVHighlight(){if(mobileHintMedia.matches){drawMobileObjectHint(tvHintFront,'tv');return;}if(!tvHovered)return;const f=faces.find(f=>f.label==='TVSCREEN'),p=f.v.map(v=>transform([v[0],v[1],v[2]+.018]));if(p.some(v=>v[2]<=.12))return;const q=p.map(project);ctx.save();ctx.beginPath();ctx.moveTo(...q[0]);q.slice(1).forEach(v=>ctx.lineTo(...v));ctx.closePath();ctx.strokeStyle='#f3cb80';ctx.lineWidth=2;ctx.shadowColor='#f6c96a';ctx.shadowBlur=15;ctx.stroke();ctx.restore();}
 
 
 function render(t){if(radioDetail.open||tvDetail.open){stopFootsteps();render.last=t;requestAnimationFrame(render);return;}let dt=Math.min((t-(render.last||t))/1000,.04);render.last=t;const walkX=cam.x,walkZ=cam.z;if(!topView&&!instructions.open&&!moreIsOpen){let f=(keys.w||keys.ArrowUp?1:0)-(keys.s||keys.ArrowDown?1:0)+mobileStick.forward,r=(keys.d||keys.ArrowRight?1:0)-(keys.a||keys.ArrowLeft?1:0)+mobileStick.right,speed=2.5*dt;const moveLength=Math.hypot(f,r);if(moveLength>1){f/=moveLength;r/=moveLength;}let nx=cam.x+(r*Math.cos(cam.yaw)+f*Math.sin(cam.yaw))*speed,nz=cam.z+(r*Math.sin(cam.yaw)-f*Math.cos(cam.yaw))*speed;const blocked=(x,z)=>x< -4.22||x>4.22||z< -4.67||z>4.65||
